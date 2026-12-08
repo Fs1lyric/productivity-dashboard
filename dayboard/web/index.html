@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>dayboard</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">dayboard</div>
+  <nav class="daynav">
+    <button id="prev" title="Previous day (h)">‹</button>
+    <div id="date" class="date">…</div>
+    <button id="next" title="Next day (l)">›</button>
+    <button id="todayBtn" class="ghost" title="Today (t)">today</button>
+  </nav>
+  <div class="actions">
+    <button id="typeBtn" class="ghost" title="Typing test (w)"><kbd>w</kbd> typing test</button>
+    <button id="logBtn" class="ghost" title="Log progress (g)"><kbd>g</kbd> log</button>
+    <button id="helpBtn" class="ghost" title="Keys (?)"><kbd>?</kbd></button>
+  </div>
+</header>
+
+<div id="checks" class="checks" hidden></div>
+
+<main class="grid">
+  <section class="panel span-12">
+    <h2>Goals <span class="sub" id="goalsSub"></span></h2>
+    <div id="goals" class="goals"></div>
+  </section>
+
+  <section class="panel span-7">
+    <h2>Plan vs actual <span class="sub" id="planSub"></span></h2>
+    <div id="blocks" class="blocks"></div>
+  </section>
+
+  <section class="panel span-5">
+    <h2>Screen time <span class="sub" id="screenSub"></span></h2>
+    <div id="hours" class="hours"></div>
+    <div id="apps" class="apps"></div>
+  </section>
+
+  <section class="panel span-6">
+    <h2>Checklist <span class="sub" id="todoSub"></span></h2>
+    <ul id="todos" class="todos"></ul>
+  </section>
+
+  <section class="panel span-6">
+    <h2>Commits <span class="sub" id="commitSub"></span></h2>
+    <ul id="commits" class="commits"></ul>
+  </section>
+
+  <section class="panel span-7">
+    <h2>Claude's report
+      <button id="reportBtn" class="ghost small" title="Write report (r)"><kbd>r</kbd> write report</button>
+    </h2>
+    <div id="report" class="report"></div>
+  </section>
+
+  <section class="panel span-5">
+    <h2>Tomorrow <span class="sub" id="draftSub"></span>
+      <button id="acceptBtn" class="small" title="Add to Calendio (a)"><kbd>a</kbd> add to Calendio</button>
+    </h2>
+    <ol id="draft" class="draft"></ol>
+    <div id="draftNotes" class="notes"></div>
+  </section>
+</main>
+
+<dialog id="typing" class="modal">
+  <h3>Typing test <span class="sub">30 seconds · starts on your first key · Esc to close</span></h3>
+  <div id="typeWords" class="typewords"></div>
+  <input id="typeInput" autocomplete="off" spellcheck="false" autocapitalize="off">
+  <div class="typestats"><span id="typeTime">30</span><span id="typeResult"></span></div>
+</dialog>
+
+<dialog id="log" class="modal">
+  <h3>Log progress <span class="sub">Enter saves · Esc closes</span></h3>
+  <form id="logForm" method="dialog">
+    <label>Goal <select id="logGoal"></select></label>
+    <label>What
+      <select id="logKind">
+        <option value="minutes">minutes practised</option>
+        <option value="score">mock test score %</option>
+        <option value="wpm">typing speed (wpm)</option>
+      </select>
+    </label>
+    <label>Value <input id="logValue" type="number" min="0" max="1000" step="any" required></label>
+    <label>Note <input id="logNote" maxlength="200" placeholder="optional"></label>
+    <button type="submit">save</button>
+  </form>
+</dialog>
+
+<dialog id="help" class="modal">
+  <h3>Keys</h3>
+  <dl class="keys">
+    <dt>h / ←</dt><dd>previous day</dd>
+    <dt>l / →</dt><dd>next day</dd>
+    <dt>t</dt><dd>today</dd>
+    <dt>r</dt><dd>ask Claude for the report and tomorrow's draft</dd>
+    <dt>j / k</dt><dd>move through tomorrow's draft</dd>
+    <dt>x</dt><dd>remove the selected draft block</dd>
+    <dt>a</dt><dd>add the draft to Calendio (backs up cal.db first)</dd>
+    <dt>w</dt><dd>typing test</dd>
+    <dt>g</dt><dd>log minutes or a mock test score</dd>
+    <dt>Esc</dt><dd>close</dd>
+  </dl>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/words.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[Unit]
+Description=dayboard: store yesterday and ask Claude for the report and tomorrow's draft
+After=network-online.target
+
+[Service]
+Type=oneshot
+# install.sh fills in the claude path, since a user service doesn't see mise's PATH
+Environment=DAYBOARD_CLAUDE=@CLAUDE@
+ExecStart=%h/.local/bin/dayboard nightly
+Nice=10

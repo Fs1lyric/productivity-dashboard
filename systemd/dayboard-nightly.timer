@@ -1,0 +1,10 @@
+[Unit]
+Description=dayboard nightly report at 04:05, right after the day boundary
+
+[Timer]
+OnCalendar=*-*-* 04:05:00
+# if the PC was off at 04:05, run once at the next boot
+Persistent=true
+
+[Install]
+WantedBy=timers.target

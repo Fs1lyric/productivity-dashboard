@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: JS syntax
+        run: node --check dayboard/web/app.js && node --check dayboard/web/words.js
+      - name: Shell syntax
+        run: bash -n bin/dayboard && bash -n install.sh
+
+  screenshot:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build demo data and serve it
+        run: |
+          python tests/make_demo.py /tmp/demo
+          set -a; . /tmp/demo/env; set +a
+          nohup python -m dayboard serve --port 5292 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:5292/ >/dev/null && break; sleep 0.2; done
+          curl -sf "http://127.0.0.1:5292/api/state?date=2026-11-24" | python -c "import json,sys; s=json.load(sys.stdin); assert s['report']['report'] and s['draft']['plan'], s; print('state ok')"
+      - name: Screenshot
+        run: |
+          mkdir -p shots
+          for spec in "dayboard:1440,2000" "dayboard-narrow:900,3200"; do
+            name=${spec%%:*}; size=${spec#*:}
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-dark-mode \
+              --window-size=$size --virtual-time-budget=5000 \
+              --screenshot=shots/$name.png "http://127.0.0.1:5292/?date=2026-11-24"
+          done
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+      - if: failure()
+        run: cat /tmp/serve.log

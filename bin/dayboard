@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# dayboard: start the dashboard server if it isn't running, then open it as an app window.
+#   dayboard              open the dashboard
+#   dayboard --no-open    just make sure the server runs
+#   dayboard --stop       stop the server
+#   dayboard nightly|collect|backfill|init ...   passed to the Python CLI
+set -euo pipefail
+APP_DIR="${DAYBOARD_DIR:-$HOME/claude/dayboard}"
+PORT="${DAYBOARD_PORT:-5292}"
+URL="http://127.0.0.1:$PORT/"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/dayboard.log"
+PY=/usr/bin/python3
+
+running() { curl -s -o /dev/null "$URL"; }
+
+case "${1:-}" in
+  nightly|collect|backfill|init|serve)
+    cd "$APP_DIR"; exec "$PY" -m dayboard "$@" ;;
+  --stop)
+    fuser -k "$PORT/tcp" >/dev/null 2>&1 && echo "dayboard stopped" || echo "dayboard wasn't running"
+    exit 0 ;;
+esac
+
+if ! running; then
+  mkdir -p "$(dirname "$LOG")"
+  cd "$APP_DIR"
+  setsid nohup "$PY" -m dayboard serve --port "$PORT" >>"$LOG" 2>&1 &
+  for _ in $(seq 1 50); do running && break; sleep 0.1; done
+  running || { echo "dayboard didn't start. See $LOG" >&2; exit 1; }
+fi
+
+case "${1:-}" in
+  --no-open) echo "dayboard is running on $URL" ;;
+  *) xdg-open "$URL" >/dev/null 2>&1 & ;;
+esac
